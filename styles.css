@@ -1,0 +1,55 @@
+body {
+  font-family: "Poppins", sans-serif;
+  background: rgba(10, 10, 10, 0.95);
+  color: #fff;
+  text-align: center;
+  margin: 0;
+  padding: 20px;
+  backdrop-filter: blur(10px);
+}
+
+h1 {
+  text-shadow: 0 0 10px #00bcd4;
+  font-size: 28px;
+}
+
+.card {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 15px;
+  padding: 20px;
+  margin: 20px auto;
+  width: 90%;
+  max-width: 420px;
+  box-shadow: 0 0 25px rgba(0, 0, 0, 0.5);
+}
+
+input, button {
+  width: 100%;
+  padding: 10px;
+  margin-top: 10px;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+input {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+
+button {
+  background: #00bcd4;
+  color: #fff;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+button:hover {
+  background: #0097a7;
+}
+
+.msg {
+  text-align: left;
+  margin: 5px 0;
+}
