@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel - Narail Victorian Memes</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <h1>Admin Panel</h1>
+
+  <div class="card" id="loginBox">
+    <input type="password" id="adminPass" placeholder="Admin Password দিন">
+    <button id="loginBtn">Login</button>
+  </div>
+
+  <div id="adminPanel" style="display:none;">
+    <div class="card">
+      <h3>Active Chats</h3>
+      <div id="chatList"></div>
+    </div>
+
+    <div class="card" id="chatWindow" style="display:none;">
+      <h3 id="chatWith"></h3>
+      <div id="messages"></div>
+      <input type="text" id="adminMsg" placeholder="রিপ্লাই লিখুন...">
+      <button id="sendBtn">Send</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import {
+      db, collection, doc, onSnapshot, updateDoc, arrayUnion, query, orderBy
+    } from "./firebase.js";
+
+    const PASSWORD = "12003";
+    const loginBox = document.getElementById("loginBox");
+    const adminPanel = document.getElementById("adminPanel");
+    const loginBtn = document.getElementById("loginBtn");
+    const adminPass = document.getElementById("adminPass");
+    const chatList = document.getElementById("chatList");
+    const chatWindow = document.getElementById("chatWindow");
+    const chatWith = document.getElementById("chatWith");
+    const messagesDiv = document.getElementById("messages");
+    const adminMsg = document.getElementById("adminMsg");
+    const sendBtn = document.getElementById("sendBtn");
+
+    let activeChatId = null;
+
+    loginBtn.addEventListener("click", () => {
+      if (adminPass.value === PASSWORD) {
+        loginBox.style.display = "none";
+        adminPanel.style.display = "block";
+        loadChats();
+      } else alert("ভুল পাসওয়ার্ড!");
+    });
+
+    function loadChats() {
+      const q = query(collection(db, "chats"), orderBy("createdAt", "desc"));
+      onSnapshot(q, (snapshot) => {
+        chatList.innerHTML = "";
+        snapshot.forEach((docSnap) => {
+          const chat = docSnap.data();
+          const btn = document.createElement("button");
+          btn.textContent = chat.userName;
+          btn.onclick = () => openChat(docSnap.id, chat.userName);
+          chatList.appendChild(btn);
+        });
+      });
+    }
+
+    function openChat(id, name) {
+      chatWindow.style.display = "block";
+      chatWith.textContent = name;
+      activeChatId = id;
+
+      const chatRef = doc(db, "chats", id);
+      onSnapshot(chatRef, (snap) => {
+        if (snap.exists()) {
+          const chat = snap.data();
+          messagesDiv.innerHTML = "";
+          chat.messages?.forEach((m) => {
+            const div = document.createElement("div");
+            div.classList.add("msg");
+            div.innerHTML = `<strong>${m.sender}:</strong> ${m.text}`;
+            messagesDiv.appendChild(div);
+          });
+          messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+      });
+    }
+
+    sendBtn.addEventListener("click", async () => {
+      const msg = adminMsg.value.trim();
+      if (!msg || !activeChatId) return;
+      const chatRef = doc(db, "chats", activeChatId);
+      await updateDoc(chatRef, {
+        messages: arrayUnion({ sender: "Admin", text: msg, time: new Date() }),
+      });
+      adminMsg.value = "";
+    });
+  </script>
+</body>
+</html>
